@@ -8,19 +8,10 @@ def main():
     clock = pygame.time.Clock()
     dt = 0
 
-    window_size = (800,600)
-    fullscreen_size = (1920, 1080)
-    is_fullscreen = False
+    resolution = (1920, 1080)
 
-    def create_screen(fullscreen):
-        if fullscreen:
-            return pygame.display.set_mode(fullscreen_size, pygame.FULLSCREEN)
-        else:
-            return pygame.display.set_mode(window_size)
-
-
-    screen = create_screen(is_fullscreen)
-    rain = Rain(screen.get_size())
+    screen = pygame.display.set_mode(resolution)
+    rain = Rain(resolution)
     running = True
     while running:
 
@@ -30,11 +21,7 @@ def main():
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
-                elif event.key == pygame.K_f:
-                    is_fullscreen = not is_fullscreen
-                    screen = create_screen(is_fullscreen)
-                    rain.screen_res = screen.get_size()
-
+           
         rain.update(dt)
 
         background = pygame.Color(110, 140, 240)
@@ -47,7 +34,7 @@ def main():
     
 class Particle():
 
-    def __init__(self, pos=(0,0), size=15, life=1000, sway=2):
+    def __init__(self, pos=(0,0), size=15, life=1000, sway=600):
         self.base_x = pos[0]
         self.pos = list(pos)
         self.size = size
@@ -58,7 +45,7 @@ class Particle():
             pygame.Color(220, 230, 240),
             pygame.Color(255,255,255)
         ])
-        self.shape = random.choice(["circle", "star", "hex"])
+        self.shape = random.choice(["circle", "star", "hexagon"])
 
         self.age = 0
         self.life = life
@@ -77,36 +64,35 @@ class Particle():
         self.pos[0] = self.base_x + self.sway * math.sin(self.age * 0.005)
 
     def update_surface(self):
-            s = int(self.size * 0.8)
-            surf = pygame.Surface((s * 2, s * 2),pygame.SRCALPHA)
-            if self.shape == "circle":
-                pygame.draw.circle(surf, self.color, (s, s), s // 2)
+        s = int(self.size * 1)
+        surf = pygame.Surface((s * 2, s * 2),pygame.SRCALPHA)
+        if self.shape == "circle":
+            pygame.draw.circle(surf, self.color, (s, s), s // 2)
 
-            elif self.shape == "star":
-                ss = int(self.size * 1)
-                surf = pygame.Surface((ss, ss), pygame.SRCALPHA)
-                sx, sy = ss // 2, ss // 2
+        elif self.shape == "star":
+            ss = int(self.size * 1)
+            surf = pygame.Surface((ss, ss), pygame.SRCALPHA)
+            sx, sy = ss // 2, ss // 2
 
-                outer = self.size * 0.6
-                inner = outer * 0.25
+            outer = self.size * 0.6
+            inner = outer * 0.25
 
-                points = []
-                for i in range(8):
-                    r = outer if i % 2 == 0 else inner
-                    angle = i * math.pi / 4 - math.pi / 2
-                    x = sx + r * math.cos(angle)
-                    y = sy + r * math.sin(angle)
-                    points.append((x,y))
-                pygame.draw.polygon(surf, self.color, points)
+            points = []
+            for i in range(8):
+                r = outer if i % 2 == 0 else inner
+                angle = i * math.pi / 4 - math.pi / 2
+                x = sx + r * math.cos(angle)
+                y = sy + r * math.sin(angle)
+                points.append((x,y))
+            pygame.draw.polygon(surf, self.color, points)
 
-            else:
-                hx, hy = s, s
-                pygame.draw.polygon(surf, self.color, [
-                    (hx + s * 0.5 * math.cos(a), hy + s * 0.5 * math.sin(a))
-                    for a in [i * math.pi / 3 for i in range(6)]
-                ], 2)
+        else:
+            hx, hy = s, s
+            pygame.draw.polygon(surf, self.color, [
+                (hx + s * 0.5 * math.cos(a), hy + s * 0.5 * math.sin(a))
+                for a in [i * math.pi / 3 for i in range(6)]], 2)
 
-            return surf
+        return surf
 
     def draw(self, surface):
         if self.dead:

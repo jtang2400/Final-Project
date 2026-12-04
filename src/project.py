@@ -37,8 +37,8 @@ def main():
 
         rain.update(dt)
 
-        black = pygame.Color(0,0,0)
-        screen.fill(black)
+        background = pygame.Color(110, 140, 240)
+        screen.fill(background)
         rain.draw(screen)
         surf = pygame.Surface
         pygame.display.flip()
@@ -54,8 +54,8 @@ class Particle():
         self.sway = sway
         self.shinig_phase = random.uniform(0,5)
         self.color = random.choice([
-            pygame.Color(200,250,255),
-            pygame.Color(150,200,255),
+            pygame.Color(180, 215, 255),
+            pygame.Color(220, 230, 240),
             pygame.Color(255,255,255)
         ])
         self.shape = random.choice(["circle", "star", "hex"])

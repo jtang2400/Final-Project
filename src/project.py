@@ -1,0 +1,183 @@
+import random
+import pygame
+import math
+
+def main():
+    pygame.init()
+    pygame.display.set_caption("Digital Rain")
+    clock = pygame.time.Clock()
+    dt = 0
+
+    window_size = (800,600)
+    fullscreen_size = (1920, 1080)
+    is_fullscreen = False
+
+    def create_screen(fullscreen):
+        if fullscreen:
+            return pygame.display.set_mode(fullscreen_size, pygame.FULLSCREEN)
+        else:
+            return pygame.display.set_mode(window_size)
+
+
+    screen = create_screen(is_fullscreen)
+    rain = Rain(screen.get_size())
+    running = True
+    while running:
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    running = False
+                elif event.key == pygame.K_f:
+                    is_fullscreen = not is_fullscreen
+                    screen = create_screen(is_fullscreen)
+                    rain.screen_res = screen.get_size()
+
+        rain.update(dt)
+
+        black = pygame.Color(0,0,0)
+        screen.fill(black)
+        rain.draw(screen)
+        surf = pygame.Surface
+        pygame.display.flip()
+        dt = clock.tick(12)
+    pygame.quit()
+    
+class Particle():
+
+    def __init__(self, pos=(0,0), size=15, life=1000, sway=2):
+        self.base_x = pos[0]
+        self.pos = list(pos)
+        self.size = size
+        self.sway = sway
+        self.shinig_phase = random.uniform(0,5)
+        self.color = random.choice([
+            pygame.Color(200,250,255),
+            pygame.Color(150,200,255),
+            pygame.Color(255,255,255)
+        ])
+        self.shape = random.choice(["circle", "star", "hex"])
+
+        self.age = 0
+        self.life = life
+        self.dead = False
+        self.alpha = 255
+        self.surface = self.update_surface()
+
+    def update(self,dt):
+        self.age += dt
+        if self.age >= self.life:
+            self.dead = True
+        fade = 1 - (self.age / self.life)
+        shining = 0.8 + 0.5 * math.sin(self.age *0.01 + self.shinig_phase)
+        self.alpha = 255 * fade * shining
+        self.pos[1] += self.size * 0.2
+        self.pos[0] = self.base_x + self.sway * math.sin(self.age * 0.005)
+
+    def update_surface(self):
+            s = int(self.size * 0.8)
+            surf = pygame.Surface((s * 2, s * 2),pygame.SRCALPHA)
+            if self.shape == "circle":
+                pygame.draw.circle(surf, self.color, (s, s), s // 2)
+
+            elif self.shape == "star":
+                ss = int(self.size * 1)
+                surf = pygame.Surface((ss, ss), pygame.SRCALPHA)
+                sx, sy = ss // 2, ss // 2
+
+                outer = self.size * 0.6
+                inner = outer * 0.25
+
+                points = []
+                for i in range(8):
+                    r = outer if i % 2 == 0 else inner
+                    angle = i * math.pi / 4 - math.pi / 2
+                    x = sx + r * math.cos(angle)
+                    y = sy + r * math.sin(angle)
+                    points.append((x,y))
+                pygame.draw.polygon(surf, self.color, points)
+
+            else:
+                hx, hy = s, s
+                pygame.draw.polygon(surf, self.color, [
+                    (hx + s * 0.5 * math.cos(a), hy + s * 0.5 * math.sin(a))
+                    for a in [i * math.pi / 3 for i in range(6)]
+                ], 2)
+
+            return surf
+
+    def draw(self, surface):
+        if self.dead:
+            return
+        self.surface.set_alpha(self.alpha)
+        surface.blit(self.surface, self.pos)
+
+class ParticleTrail():
+
+    def __init__(self, pos, size, life):
+        self.pos = pos
+        self.size = size
+        self.life = life
+        self.particles = []
+
+    def update(self, dt):
+        particle = Particle(self.pos, size=self.size, life=self.life)
+        self.particles.insert(0,particle)
+        self._update_particles(dt)
+        self._update_pos()
+
+    def _update_particles(self, dt):
+        for idx, particle in enumerate(self.particles):
+            particle.update(dt)
+            if particle.dead:
+                del self.particles[idx]
+
+    def _update_pos(self):
+        x, y = self.pos
+        y += self.size
+        self.pos = (x, y)
+
+    def draw(self, surface):
+        for particle in self.particles:
+            particle.draw(surface)
+
+class Rain():
+    def __init__(self, screen_res):
+        self.screen_res = screen_res
+        self.particle_size = 15
+        self.birth_rate = 1
+        self.trails = []
+
+    def update(self, dt):
+        self._birth_new_trails()
+        self._update_trails(dt)
+
+    def _update_trails(self, dt):
+        for idx, trail in enumerate(self.trails):
+            trail.update(dt)
+            if self._trail_is_offscreen(trail):
+                del self.trails[idx]
+
+    def _trail_is_offscreen(self, trail):
+        trail_is_offscreen = trail.particles[-1].pos[-1]>self.screen_res[-1]
+        return trail_is_offscreen
+
+    def _birth_new_trails(self):
+        for count in range(self.birth_rate):
+            screen_width = self.screen_res[0]
+            x = random.randrange(0,screen_width, self.particle_size)
+            pos = (x, 0)
+            life = random.randrange(1000, 3000)
+            trail = ParticleTrail(pos, self.particle_size, life)
+            self.trails.insert(0, trail)
+
+    def draw(self, surface):
+            for trail in self.trails:
+                trail.draw(surface)
+
+
+
+if __name__=="__main__":
+    main()

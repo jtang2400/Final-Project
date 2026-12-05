@@ -9,11 +9,11 @@ def main():
     dt = 0
 
     resolution = (1920, 1080)
-    wave = Accumulation.snow_pile(1920, 200, (255, 255, 255))
-    
-
     screen = pygame.display.set_mode(resolution)
+    wave = Accumulation.snow_pile(1920, 200, (255, 255, 255))
+    ground = SnowGround(resolution)
     rain = Rain(resolution)
+
     running = True
     while running:
 
@@ -25,11 +25,13 @@ def main():
                     running = False
            
         rain.update(dt)
+        ground.update(dt)
 
         background = pygame.Color(110, 140, 240)
         screen.fill(background)
         rain.draw(screen)
-        screen.blit(wave, (0,500))
+        ground.draw(screen)
+        screen.blit(wave, (0,1000))
         surf = pygame.Surface
         pygame.display.flip()
         dt = clock.tick(12)
@@ -182,6 +184,46 @@ class Accumulation():
 
         pygame.draw.polygon(surf, color, points)
         return surf
+
+class SnowGround():
+    def __init__(self, screen_res):
+        self.width, self.height = screen_res
+        self.snow_color = (255,255,255)
+        self.layers = []
+
+        for i in range(5):
+            snow_pile_height = 0.2 + i * 0.2
+            surf_height = int(self.height * snow_pile_height)
+            phase = random.uniform(0, math.pi * 2)
+            surf = Accumulation.snow_pile(self.width, surf_height, self.snow_color, phase=phase)
+
+            self.layers.append({
+                "surf": surf,
+                "snow_pile_height": snow_pile_height,
+                "phase": phase,
+                "progress": 0.0,
+                "delay": i * 2.0 
+            })
+
+        self.time_passed = 0
+
+    def update(self, dt):
+        self.time_passed += dt
+
+        for i, layer in enumerate(self.layers):
+            active_time = (self.time_passed - layer["delay"] * 1000) / 1000.0
+
+            if active_time > 0:
+                layer["progress"] = min(1.0, active_time / 5.0)
+
+    def draw(self, screen):
+        for i, layer in enumerate(self.layers):
+            if layer["progress"] > 0:
+                alpha = int(layer["progress"] * 255)
+                layer["surf"].set_alpha(alpha)
+                draw_y = self.height - layer["surf"].get_height()
+                screen.blit(layer["surf"], (0, draw_y))
+
 
 if __name__=="__main__":
     main()

@@ -23,6 +23,9 @@ def main():
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
+                if event.key == pygame.K_r:
+                    ground = SnowGround(resolution)
+            
            
         rain.update(dt)
         ground.update(dt)
@@ -191,8 +194,8 @@ class SnowGround():
         self.snow_color = (255,255,255)
         self.layers = []
 
-        for i in range(5):
-            snow_pile_height = 0.2 + i * 0.2
+        for i in range(10):
+            snow_pile_height = 0.1 + i * 0.1
             surf_height = int(self.height * snow_pile_height)
             phase = random.uniform(0, math.pi * 2)
             surf = Accumulation.snow_pile(self.width, surf_height, self.snow_color, phase=phase)
@@ -202,7 +205,7 @@ class SnowGround():
                 "snow_pile_height": snow_pile_height,
                 "phase": phase,
                 "progress": 0.0,
-                "delay": i * 2.0 
+                "delay": i * 1.5 
             })
 
         self.time_passed = 0
@@ -210,11 +213,14 @@ class SnowGround():
     def update(self, dt):
         self.time_passed += dt
 
+        if self.time_passed < 5000:
+            return
+
         for i, layer in enumerate(self.layers):
             active_time = (self.time_passed - layer["delay"] * 1000) / 1000.0
 
             if active_time > 0:
-                layer["progress"] = min(1.0, active_time / 5.0)
+                layer["progress"] = min(1.0, active_time / 2.0)
 
     def draw(self, screen):
         for i, layer in enumerate(self.layers):

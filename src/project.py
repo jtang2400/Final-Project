@@ -4,7 +4,7 @@ import math
 
 def main():
     pygame.init()
-    pygame.display.set_caption("Digital Rain")
+    pygame.display.set_caption("Winter")
     clock = pygame.time.Clock()
     dt = 0
 
@@ -12,7 +12,7 @@ def main():
     screen = pygame.display.set_mode(resolution)
     wave = Accumulation.snow_pile(1920, 200, (245, 245, 250))
     ground = SnowGround(resolution)
-    rain = Rain(resolution)
+    snow = Snow(resolution)
     sun = Sun(resolution)
 
     running = True
@@ -36,21 +36,20 @@ def main():
         if sun.state == 0 and ground.direction == -1:
             ground = SnowGround(resolution)
             
-
-           
-        rain.update(dt)
+        snow.update(dt)
         ground.update(dt)
         sun.update(dt)
 
         background = pygame.Color(110, 140, 240)
         screen.fill(background)
-        rain.draw(screen)
+        snow.draw(screen)
         ground.draw(screen)
         screen.blit(wave, (0,1000))
         sun.draw(screen)
         surf = pygame.Surface
         pygame.display.flip()
         dt = clock.tick(12)
+
     pygame.quit()
     
 class Particle():
@@ -87,6 +86,7 @@ class Particle():
     def update_surface(self):
         s = int(self.size * 1)
         surf = pygame.Surface((s * 2, s * 2),pygame.SRCALPHA)
+
         if self.shape == "circle":
             pygame.draw.circle(surf, self.color, (s, s), s // 2)
 
@@ -150,7 +150,7 @@ class ParticleTrail():
         for particle in self.particles:
             particle.draw(surface)
 
-class Rain():
+class Snow():
     def __init__(self, screen_res):
         self.screen_res = screen_res
         self.particle_size = 15
@@ -295,16 +295,15 @@ class Sun:
 
         points = []
         rotation = -time * 0.5
+
         for i in range(5):
             angle = (i * 2 * math.pi / 5) - (math.pi / 2) + rotation
             x = sx + math.cos(angle) * self.radius
             y = sy + math.sin(angle) * self.radius
             points.append((x, y))
 
-
         pygame.draw.polygon(screen, (255, 150, 0), points)
         
-
 
 if __name__=="__main__":
     main()

@@ -28,8 +28,8 @@ def main():
 
         background = pygame.Color(110, 140, 240)
         screen.fill(background)
-        screen.blit(wave, (0,500))
         rain.draw(screen)
+        screen.blit(wave, (0,500))
         surf = pygame.Surface
         pygame.display.flip()
         dt = clock.tick(12)
@@ -167,7 +167,7 @@ class Rain():
                 trail.draw(surface)
 
 class Accumulation():
-    def snow_pile(width, height, color, wave_amplitude=10, wave_frequency=0.02, phase=0):
+    def snow_pile(width, height, color, wave_amplitude=8, wave_frequency=0.01, phase=0):
         surf = pygame.Surface((width, height), pygame.SRCALPHA)
         points = []
         points.append((0, 0))

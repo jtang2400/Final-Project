@@ -9,6 +9,8 @@ def main():
     dt = 0
 
     resolution = (1920, 1080)
+    wave = Accumulation.snow_pile(1920, 200, (255, 255, 255))
+    
 
     screen = pygame.display.set_mode(resolution)
     rain = Rain(resolution)
@@ -26,6 +28,7 @@ def main():
 
         background = pygame.Color(110, 140, 240)
         screen.fill(background)
+        screen.blit(wave, (0,500))
         rain.draw(screen)
         surf = pygame.Surface
         pygame.display.flip()
@@ -163,7 +166,22 @@ class Rain():
             for trail in self.trails:
                 trail.draw(surface)
 
+class Accumulation():
+    def snow_pile(width, height, color, wave_amplitude=10, wave_frequency=0.02, phase=0):
+        surf = pygame.Surface((width, height), pygame.SRCALPHA)
+        points = []
+        points.append((0, 0))
 
+        for x in range(0, width + 1, 5):
+            y = wave_amplitude + math.sin(x * wave_frequency + phase) * wave_amplitude
+            points.append((x, y))
+
+        points.append((width, 0))
+        points.append((width, height))
+        points.append((0, height))
+
+        pygame.draw.polygon(surf, color, points)
+        return surf
 
 if __name__=="__main__":
     main()

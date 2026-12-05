@@ -35,7 +35,6 @@ def main():
             sun.state = 3
         if sun.state == 0 and ground.direction == -1:
             ground = SnowGround(resolution)
-            rain = Rain(resolution)
             
 
            

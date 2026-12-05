@@ -294,8 +294,9 @@ class Sun:
             pygame.draw.line(screen, (255, 200, 50), (start_x, start_y), (end_x, end_y), 4)
 
         points = []
+        rotation = -time * 0.5
         for i in range(5):
-            angle = (i * 2 * math.pi / 5) - (math.pi / 2)
+            angle = (i * 2 * math.pi / 5) - (math.pi / 2) + rotation
             x = sx + math.cos(angle) * self.radius
             y = sy + math.sin(angle) * self.radius
             points.append((x, y))

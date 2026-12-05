@@ -279,7 +279,7 @@ class Sun:
 
         sx, sy = self.width // 2, int(self.y)
         time = pygame.time.get_ticks() / 1000.0
-        rays = 12
+        rays = 8
         ray_length = self.radius + 200
 
         for i in range(rays):
@@ -291,7 +291,7 @@ class Sun:
             end_x = sx + math.cos(rad) * ray_length
             end_y = sy + math.sin(rad) * ray_length
             
-            pygame.draw.line(screen, (255, 200, 50), (start_x, start_y), (end_x, end_y), 4)
+            pygame.draw.line(screen, (255, 200, 50), (start_x, start_y), (end_x, end_y), 8)
 
         points = []
         rotation = -time * 0.5

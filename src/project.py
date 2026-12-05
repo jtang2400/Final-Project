@@ -248,7 +248,7 @@ class Sun:
         self.width, self.height = screen_res
         self.state = 0
         self.radius = 150
-        self.y = self.height + 100
+        self.y = self.height + 200
         self.middle = self.height // 2
         self.speed = 200
 
@@ -269,9 +269,9 @@ class Sun:
 
         elif self.state == 3:
             self.y += self.speed * dt_sec
-            if self.y > self.height + 100:
+            if self.y > self.height + 200:
                 self.state = 0
-                self.y = self.height + 100
+                self.y = self.height + 200
 
     def draw(self, screen):
         if self.state == 0:
@@ -293,8 +293,15 @@ class Sun:
             
             pygame.draw.line(screen, (255, 200, 50), (start_x, start_y), (end_x, end_y), 4)
 
+        points = []
+        for i in range(5):
+            angle = (i * 2 * math.pi / 5) - (math.pi / 2)
+            x = sx + math.cos(angle) * self.radius
+            y = sy + math.sin(angle) * self.radius
+            points.append((x, y))
 
-        pygame.draw.circle(screen, (255, 150, 0), (sx, sy), self.radius)
+
+        pygame.draw.polygon(screen, (255, 150, 0), points)
         
 
 

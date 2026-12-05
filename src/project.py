@@ -220,7 +220,7 @@ class SnowGround():
                 "snow_pile_height": snow_pile_height,
                 "phase": phase,
                 "progress": 0.0,
-                "delay": 5.0 + i * 1.5 
+                "delay": 5.0 + i * 1.2 
             })
 
         self.time_passed = 0
@@ -232,7 +232,9 @@ class SnowGround():
             active_time = (self.time_passed - layer["delay"] * 1000) / 1000.0
 
             if active_time > 0:
-                layer["progress"] = min(1.0, active_time / 2.0)
+                layer["progress"] = min(1.0, active_time / 1.5)
+            else:
+                layer["progress"] = max(0.0, active_time / 1.5)
 
     def draw(self, screen):
         for i, layer in enumerate(self.layers):

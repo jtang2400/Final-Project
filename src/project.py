@@ -10,7 +10,7 @@ def main():
 
     resolution = (1920, 1080)
     screen = pygame.display.set_mode(resolution)
-    wave = Accumulation.snow_pile(1920, 200, (255, 255, 255))
+    wave = Accumulation.snow_pile(1920, 200, (245, 245, 250))
     ground = SnowGround(resolution)
     rain = Rain(resolution)
     sun = Sun(resolution)
@@ -204,7 +204,7 @@ class Accumulation():
 class SnowGround():
     def __init__(self, screen_res):
         self.width, self.height = screen_res
-        self.snow_color = (255,255,255)
+        self.snow_color = (245, 245, 250)
         self.layers = []
         self.direction = 1
 
@@ -247,7 +247,7 @@ class Sun:
     def __init__(self, screen_res):
         self.width, self.height = screen_res
         self.state = 0
-        self.radius = 60
+        self.radius = 150
         self.y = self.height + 100
         self.middle = self.height // 2
         self.speed = 200
@@ -279,6 +279,19 @@ class Sun:
 
         sx, sy = self.width // 2, int(self.y)
         time = pygame.time.get_ticks() / 1000.0
+        rays = 12
+        ray_length = self.radius + 200
+
+        for i in range(rays):
+            angle = (i * (360 / rays)) + (time * 30)
+            rad = math.radians(angle)
+            
+            start_x = sx + math.cos(rad) * (self.radius + 15)
+            start_y = sy + math.sin(rad) * (self.radius + 15)
+            end_x = sx + math.cos(rad) * ray_length
+            end_y = sy + math.sin(rad) * ray_length
+            
+            pygame.draw.line(screen, (255, 200, 50), (start_x, start_y), (end_x, end_y), 4)
 
 
         pygame.draw.circle(screen, (255, 150, 0), (sx, sy), self.radius)

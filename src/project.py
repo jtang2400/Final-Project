@@ -13,6 +13,7 @@ def main():
     wave = Accumulation.snow_pile(1920, 200, (255, 255, 255))
     ground = SnowGround(resolution)
     rain = Rain(resolution)
+    sun = Sun(resolution)
 
     running = True
     while running:
@@ -25,16 +26,29 @@ def main():
                     running = False
                 if event.key == pygame.K_r:
                     ground = SnowGround(resolution)
+
+        if all(layer["progress"] >= 1.0 for layer in ground.layers) and sun.state == 0:
+            sun.start()
+        if sun.state == 2 and ground.direction == 1:
+            ground.direction = -1
+        if sun.state == 2 and all(layer["progress"] <= 0 for layer in ground.layers):
+            sun.state = 3
+        if sun.state == 0 and ground.direction == -1:
+            ground = SnowGround(resolution)
+            rain = Rain(resolution)
             
+
            
         rain.update(dt)
         ground.update(dt)
+        sun.update(dt)
 
         background = pygame.Color(110, 140, 240)
         screen.fill(background)
         rain.draw(screen)
         ground.draw(screen)
         screen.blit(wave, (0,1000))
+        sun.draw(screen)
         surf = pygame.Surface
         pygame.display.flip()
         dt = clock.tick(12)
@@ -193,6 +207,7 @@ class SnowGround():
         self.width, self.height = screen_res
         self.snow_color = (255,255,255)
         self.layers = []
+        self.direction = 1
 
         for i in range(10):
             snow_pile_height = 0.1 + i * 0.1
@@ -205,16 +220,13 @@ class SnowGround():
                 "snow_pile_height": snow_pile_height,
                 "phase": phase,
                 "progress": 0.0,
-                "delay": i * 1.5 
+                "delay": 5.0 + i * 1.5 
             })
 
         self.time_passed = 0
 
     def update(self, dt):
-        self.time_passed += dt
-
-        if self.time_passed < 5000:
-            return
+        self.time_passed += dt * self.direction
 
         for i, layer in enumerate(self.layers):
             active_time = (self.time_passed - layer["delay"] * 1000) / 1000.0
@@ -229,6 +241,47 @@ class SnowGround():
                 layer["surf"].set_alpha(alpha)
                 draw_y = self.height - layer["surf"].get_height()
                 screen.blit(layer["surf"], (0, draw_y))
+
+class Sun:
+    def __init__(self, screen_res):
+        self.width, self.height = screen_res
+        self.state = 0
+        self.radius = 60
+        self.y = self.height + 100
+        self.middle = self.height // 2
+        self.speed = 200
+
+    def start(self):
+        self.state = 1
+
+    def update(self, dt):
+        dt_sec = dt / 1000.0
+
+        if self.state == 1:
+            self.y -= self.speed * dt_sec
+            if self.y <= self.middle:
+                self.y = self.middle
+                self.state = 2
+
+        elif self.state == 2:
+            pass
+
+        elif self.state == 3:
+            self.y += self.speed * dt_sec
+            if self.y > self.height + 100:
+                self.state = 0
+                self.y = self.height + 100
+
+    def draw(self, screen):
+        if self.state == 0:
+            return
+
+        sx, sy = self.width // 2, int(self.y)
+        time = pygame.time.get_ticks() / 1000.0
+
+
+        pygame.draw.circle(screen, (255, 150, 0), (sx, sy), self.radius)
+        
 
 
 if __name__=="__main__":
